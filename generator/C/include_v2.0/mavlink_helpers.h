@@ -649,13 +649,8 @@ MAVLINK_HELPER uint8_t mavlink_frame_char_buffer(mavlink_message_t* rxmsg,
 
 	case MAVLINK_PARSE_STATE_GOT_LENGTH:
 		rxmsg->incompat_flags = c;
-		if ((rxmsg->incompat_flags & ~MAVLINK_IFLAG_MASK) != 0) {
-			// message includes an incompatible feature flag
-			_mav_parse_error(status);
-			status->msg_received = MAVLINK_FRAMING_INCOMPLETE;
-			status->parse_state = MAVLINK_PARSE_STATE_IDLE;
-			break;
-		}
+		// DeviceID repurposes the incompat_flags byte (bit 1..7 carry deviceID bits 25..31).
+		// Skip the standard "unknown incompat flag" rejection so the full deviceID range parses.
 		mavlink_update_checksum(rxmsg, c);
 		status->parse_state = MAVLINK_PARSE_STATE_GOT_INCOMPAT_FLAGS;
 		break;
